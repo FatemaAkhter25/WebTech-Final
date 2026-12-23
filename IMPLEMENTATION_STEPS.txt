@@ -1,0 +1,93 @@
+CAFFINITY - IMPLEMENTATION AND LEARNING STEPS
+=============================================
+
+This project is arranged to let you study the topics from CSC 3215 and gradually understand how the frontend talks to PHP and MySQL.
+
+STAGE 1 - RUN THE PROJECT
+------------------------
+1. Extract this folder into C:\xampp\htdocs\ .
+2. Start Apache and MySQL in XAMPP.
+3. Open http://localhost/phpmyadmin/ .
+4. Import database.sql.
+5. Check config/database.php. The default values are:
+   Host: 127.0.0.1
+   Database: caffinity_db
+   User: root
+   Password: (empty)
+6. Open http://localhost/Caffinity_Simple_Frontend/setup.php once.
+7. After the setup page confirms success, DELETE setup.php.
+8. Open http://localhost/Caffinity_Simple_Frontend/index.php .
+
+STAGE 2 - UNDERSTAND THE MVC STRUCTURE
+--------------------------------------
+- views/                 HTML pages displayed in the browser.
+- controllers/            Receives requests and chooses the operation.
+- models/                 Plain PHP functions that read and write application data.
+- config/database.php     MySQLi procedural database connection.
+- includes/helpers.php    Shared session, CSRF, escaping and validation functions.
+- api.php                 AJAX/JSON entry point.
+
+The project uses procedural MySQLi functions and reusable PHP functions in the models. This matches the procedural style in the code-writing practice PDF while keeping the Model, View and Controller responsibilities separate.
+
+STAGE 3 - FORM SUBMISSION AND PHP VALIDATION
+--------------------------------------------
+The browser sends JSON through fetch() for normal actions. PHP reads it with php://input and json_decode(). Profile-picture upload uses FormData, $_POST and $_FILES.
+
+Server-side validation is performed in PHP. The JavaScript checks are only for user experience and are never treated as the security boundary.
+
+Key PHP patterns to study:
+- $_SERVER['REQUEST_METHOD']
+- $_POST and $_FILES
+- trim() and cleanText()
+- preg_match() and filter_var()
+- RuntimeException for rejected input
+- htmlspecialchars() through e() when outputting PHP values
+
+STAGE 4 - SESSIONS AND COOKIES
+------------------------------
+- startAppSession() starts the PHP session and creates a CSRF token.
+- $_SESSION['user_id'] identifies the signed-in user.
+- The session ID is regenerated after successful login.
+- The optional caffinity_email cookie remembers only the email address, never the password.
+- Logout destroys the session.
+
+STAGE 5 - MYSQL AND CRUD
+------------------------
+- UserModel.php contains user/account database functions.
+- AppModel.php contains menu, category, coupon, order, reservation, review and settings functions.
+- SQL values use prepared statements with MySQLi procedural functions.
+- Role permissions are checked in PHP before data is changed.
+- save actions run inside a database transaction.
+
+STAGE 6 - AJAX AND JSON
+-----------------------
+- script.js calls api.php using fetch().
+- api.php routes the request to handleApiRequest().
+- PHP reads JSON using json_decode(file_get_contents('php://input'), true).
+- PHP returns JSON with json_encode().
+- The browser updates the page without a full reload.
+
+STAGE 7 - FILE HANDLING
+-----------------------
+Profile pictures are uploaded with FormData and $_FILES. PHP checks the upload error, file size and server-detected MIME type, creates a random file name and moves the file into uploads/profile/.
+
+MANUAL TEST CHECKLIST
+---------------------
+1. Register a new customer; try an invalid email, phone and short password.
+2. Log in as the owner; add a category, menu item and coupon.
+3. Log in as a customer; place a pickup order and a delivery order.
+4. Log in as kitchen staff; move an order from New to Preparing to Ready and change an item's availability.
+5. Log in as owner; approve/decline a reservation and assign a rider to a Ready delivery.
+6. Log in as rider; move the delivery through Picked Up, Out for Delivery and Delivered. For Cash on Delivery, confirm cash collection.
+7. Log in as the customer; check order status, confirm a ready pickup/dine-in order as received and submit a review after completion.
+8. Test profile update, profile-picture upload, password change and logout.
+9. Try opening dashboard.php in a private/incognito window; it should redirect to login.
+10. Test each role in a separate browser profile or private window so their sessions do not overwrite one another.
+
+IMPORTANT LIMITS
+----------------
+- bKash and Nagad are demo payment options. No real payment gateway is connected.
+- Password reset uses matching email and phone as a classroom demonstration. A real service needs a verified email/SMS reset token.
+- The project is educational, not production-certified. Use HTTPS, secure database credentials, rate limiting and a proper account-recovery process before public deployment.
+- Data saved in the old frontend's localStorage is not automatically migrated. New records are stored in MySQL.
+- Test the database operations on your own XAMPP installation after importing database.sql. The development environment used to prepare this package did not have MySQL/MariaDB or the PHP mysqli extension available for a live database test.
